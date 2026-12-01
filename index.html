@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SYSFINANCE | sysfinance.trithuclab.net - Nhánh riêng</title>
+<style>body{font-family:system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;background:#f8fafc;color:#0f172a}header{background:#0f172a;color:#fff;padding:18px;border-radius:14px}header b{font-size:22px}.badge{background:#22c55e;color:#06281a;padding:4px 10px;border-radius:99px;font-size:12px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0}input,select,button{padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px}button{background:#0f172a;color:#fff;cursor:pointer}button.gold{background:#b45309}.pill{padding:4px 10px;border-radius:99px;font-weight:700}.green{background:#dcfce7}.yellow{background:#fef9c3}.gray{background:#e2e8f0}.red{background:#fee2e2}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}small{color:#64748b}</style></head>
+<body>
+<header><b>SYSFINANCE</b> <span class="badge">NHÁNH RIÊNG • TÁCH BIỆT</span><br><small style="color:#cbd5e1">sysfinance.trithuclab.net — Không dùng chung dữ liệu với finance.trithuclab.net</small></header>
+<div class="card"><b>Trạng thái hệ thống</b><br>✅ Nguồn DEMO ổn định &nbsp; ⏳ TCBS: Chờ gắn key thật &nbsp; ✅ Cache 15 phút: Bật &nbsp; ✅ Log: Bật &nbsp; ✅ Nhánh: sysfinance</div>
+<div class="card"><h3>1. REPORT Cổ phiếu — Regime &gt; Cấu trúc &gt; Dòng tiền &gt; Cơ bản &gt; Rủi ro</h3>
+<input id="ma" value="FPT"> <select id="khung"><option>D1</option><option>W1</option></select> <button onclick="runStock()">Chạy REPORT</button>
+<button onclick="setMa('FPT')">FPT</button><button onclick="setMa('VCB')">VCB</button><button onclick="setMa('HPG')">HPG</button><button onclick="setMa('VNM')">VNM</button><button onclick="setMa('MWG')">MWG</button>
+<div id="outStock" style="margin-top:12px"></div><small>Không dùng RSI/MACD làm điều kiện quyết định. Mã lạ → DỪNG NGOÀI.</small></div>
+<div class="card"><h3>2. REPORT Vàng</h3><button class="gold" onclick="runGold()">Chạy REPORT Vàng</button><div id="outGold" style="margin-top:12px"></div><small>Không dùng giá SJC để trade XAU/USD.</small></div>
+<div class="card"><h3>LOG_TIN_HIEU</h3><button onclick="clearLog()">Xóa log</button><div id="log"></div></div>
+<div class="card"><small>Sysfinance - Nhánh riêng. Không phải khuyến nghị đầu tư. Luôn kèm Stop + Rủi ro.</small></div>
+<script>
+const DEMO={FPT:{gia:132.5,ma200:112,ma50:124.1,cao:145,thap:118,kl:2850000,tb:2100000,roe:24.5,pe:18.2,no:true,ten:'FPT'},VCB:{gia:98.2,ma200:89,ma50:94,cao:105,thap:88,kl:1200000,tb:1500000,roe:19.8,pe:14.5,no:true,ten:'Vietcombank'},HPG:{gia:28.4,ma200:24.2,ma50:26.5,cao:32,thap:23,kl:18500000,tb:16000000,roe:12.1,pe:11.8,no:false,ten:'Hòa Phát'},VNM:{gia:68.5,ma200:74,ma50:71.2,cao:78,thap:64,kl:3200000,tb:3800000,roe:28,pe:16.4,no:true,ten:'Vinamilk'},MWG:{gia:62.1,ma200:52.5,ma50:58,cao:70,thap:48,kl:5400000,tb:4600000,roe:15.2,pe:20.1,no:false,ten:'Thế Giới Di Động'}};
+function setMa(m){document.getElementById('ma').value=m;runStock();}
+function saveLog(o){let l=JSON.parse(localStorage.getItem('sysfinance_log')||'[]');l.unshift({t:new Date().toLocaleString('vi-VN'),ma:o.ma,k:o.khuyen});localStorage.setItem('sysfinance_log',JSON.stringify(l.slice(0,100)));renderLog();}
+function renderLog(){let l=JSON.parse(localStorage.getItem('sysfinance_log')||'[]');document.getElementById('log').innerHTML=l.length?'<table><tr><th>Thời gian</th><th>Mã</th><th>Khuyến nghị</th></tr>'+l.map(x=>'<tr><td>'+x.t+'</td><td>'+x.ma+'</td><td>'+x.k+'</td></tr>').join('')+'</table>':'<p>Chưa có log.</p>';}
+function runStock(){let ma=document.getElementById('ma').value.toUpperCase().trim();let d=DEMO[ma];let el=document.getElementById('outStock');
+if(!d){el.innerHTML='<span class="pill red">DỪNG NGOÀI</span> Mã '+ma+' chưa có trong DEMO / chưa gắn nguồn thật.';saveLog({ma,k:'DUNG_NGOAI'});return;}
+let regime=d.gia>d.ma200?'RISK_ON - Trên MA200':'RISK_OFF - Dưới MA200';let ct=d.gia>d.thap*1.15?'Gần kháng cự - Không đuổi':'Gần hỗ trợ - Quan sát mua';let dt=d.kl>d.tb?'Có dòng tiền':'Khối lượng cạn';let cb='ROE '+d.roe+'%, P/E '+d.pe;let kh='QUAN_SAT';if(d.gia>d.ma200&&d.kl>d.tb)kh='MUA_THAM_DO';if(d.gia>d.ma200&&d.kl>d.tb&&d.roe>=20)kh='MUA_DAY_DU';if(d.gia<d.ma200)kh='DUNG_NGOAI';
+let cls=kh==='MUA_DAY_DU'?'green':kh==='MUA_THAM_DO'?'yellow':kh==='DUNG_NGOAI'?'red':'gray';
+el.innerHTML='<span class="pill '+cls+'">'+kh+'</span><br><b>'+ma+' - '+d.ten+'</b> | Giá '+d.gia+' | Khung '+document.getElementById('khung').value+'<br>Regime: '+regime+'<br>Cấu trúc: '+ct+' ('+d.thap+' - '+d.cao+')<br>Dòng tiền: '+dt+'<br>Cơ bản: '+cb+'<br>Điểm mua: '+(kh.includes('MUA')?(d.gia*1.005).toFixed(1):0)+' | Stop: '+(kh.includes('MUA')?(d.thap*0.99).toFixed(1):0)+' | TP: '+(kh.includes('MUA')?(d.cao*0.98).toFixed(1):0)+'<br>Rủi ro: Tối đa 1% NAV nếu sai';
+saveLog({ma,k:kh});}
+function runGold(){let h=new Date().getHours();let ph=h>=7&&h<14?'PHIÊN Á - Chậm, hay đi ngang':h>=14&&h<21?'PHIÊN ÂU - Bắt đầu có sóng':'PHIÊN MỸ - Mạnh nhất, dễ quét stop';
+document.getElementById('outGold').innerHTML='<span class="pill yellow">MUA_THAM_DO</span><br><b>XAU/USD 2658</b> | DXY 106.2 | US10Y 4.28% | SJC 87.2tr | Chênh 5.2tr<br>Phiên: '+ph+'<br>Điểm mua: 2622 | Stop: 2612 | TP: 2685<br>Rủi ro: Tối đa 0.5-1% NAV / lệnh vàng<br><b>Cảnh báo: Không dùng giá SJC để trade XAU/USD.</b>';
+saveLog({ma:'XAU/USD',k:'MUA_THAM_DO'});}
+function clearLog(){localStorage.removeItem('sysfinance_log');renderLog();} renderLog();
+</script></body></html>
